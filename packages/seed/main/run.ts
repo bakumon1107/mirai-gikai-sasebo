@@ -4,7 +4,7 @@ import {
   councilSessions,
   factions,
   committees,
-  createFactionStances,
+  createFactionStancesForAllFactions,
   createBillsTags,
   createInterviewConfig,
   createInterviewQuestions,
@@ -168,33 +168,17 @@ async function seedDatabase() {
 
     console.log(`✅ Inserted ${insertedBills.length} bills`);
 
-    // Link first 3 bills to the current council session
+    // Link all September session bills to the current council session
     const currentSessionId = insertedCouncilSessions[0]?.id;
     if (currentSessionId) {
-      const billsToLink = insertedBills.slice(0, 3);
-      for (const bill of billsToLink) {
+      for (const bill of insertedBills) {
         await supabase
           .from("bills")
           .update({ council_session_id: currentSessionId })
           .eq("id", bill.id);
       }
       console.log(
-        `🔗 Linked ${billsToLink.length} bills to current council session`
-      );
-    }
-
-    // Link remaining bills to the previous council session
-    const previousSessionId = insertedCouncilSessions[1]?.id;
-    if (previousSessionId) {
-      const previousBills = insertedBills.slice(3);
-      for (const bill of previousBills) {
-        await supabase
-          .from("bills")
-          .update({ council_session_id: previousSessionId })
-          .eq("id", bill.id);
-      }
-      console.log(
-        `🔗 Linked ${previousBills.length} bills to previous council session`
+        `🔗 Linked ${insertedBills.length} bills to current council session`
       );
     }
 
@@ -265,17 +249,15 @@ async function seedDatabase() {
       );
     }
 
-    // Insert faction_stances (みらい会派の見解)
+    // Insert faction_stances (全会派の賛否)
     console.log("🎯 Inserting faction stances...");
-    const miraiFaction = insertedFactions.find((f) => f.name === "mirai");
+    const factionStances = createFactionStancesForAllFactions(
+      insertedBills,
+      insertedFactions
+    );
     let insertedStancesCount = 0;
 
-    if (miraiFaction) {
-      const factionStances = createFactionStances(
-        insertedBills,
-        miraiFaction.id
-      );
-
+    if (factionStances.length > 0) {
       const { data: insertedStances, error: stancesError } = await supabase
         .from("faction_stances")
         .insert(factionStances)

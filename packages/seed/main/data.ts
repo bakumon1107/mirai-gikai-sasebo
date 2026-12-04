@@ -1,12 +1,11 @@
 /**
- * 開発用シードデータ
+ * 佐世保市議会 開発・初期表示用シードデータ
  *
- * 架空の自治体「サンプル市」を題材にしたダミーデータです。
- * 条例名・金額・統計・比較対象の自治体はすべて架空のもので、
- * 実在の自治体の実データではありません。
- *
- * fork 時は自地域の定例会・会派・委員会・議案に差し替えてください。
- * @see docs/20260304_1000_別地域向けfork手順.md セクション2
+ * 令和8年9月定例会の公式公開資料をもとに作成しています。
+ * 出典:
+ * - 佐世保市議会「会派別議員名簿」 https://www.city.sasebo.lg.jp/gikai/gikai/ginshokai/kaihalist.html
+ * - 佐世保市議会「審議結果」 https://www.city.sasebo.lg.jp/gikai/gikai/annai/shingikekka.html
+ * - させぼ市議会だより第442号 https://www.city.sasebo.lg.jp/documents/13094/gikaidayori442.pdf
  */
 
 import type { Database } from "@mirai-gikai/supabase";
@@ -34,43 +33,41 @@ type InterviewReportInsert =
 // 定例会データ
 export const councilSessions: CouncilSessionInsert[] = [
   {
-    name: "令和7年 第4回定例会",
-    slug: "r7-4",
+    name: "令和8年9月定例会",
+    slug: "r8-9",
     council_url:
-      "https://www.example.lg.jp/gikai/teireikai/",
-    start_date: "2025-11-25",
-    end_date: "2025-12-20",
+      "https://www.city.sasebo.lg.jp/gikai/gikai/annai/shingikekka.html",
+    start_date: "2026-09-02",
+    end_date: "2026-09-25",
     is_active: true,
-    // 会期の節目（トップの「会期の流れ」用）。議案採決日は閉会日と別の日になりうる
     schedule_milestones: {
-      representativeQuestions: { from: "2025-12-01", to: "2025-12-01" },
-      generalQuestions: { from: "2025-12-02", to: "2025-12-04" },
-      standingCommittees: { from: "2025-12-05", to: "2025-12-09" },
-      billVote: "2025-12-19",
+      generalQuestions: { from: "2026-09-09", to: "2026-09-14" },
+      standingCommittees: { from: "2026-09-15", to: "2026-09-17" },
+      billVote: "2026-09-25",
     },
   },
   {
-    name: "令和7年 第3回定例会",
-    slug: "r7-3",
+    name: "令和8年6月定例会",
+    slug: "r8-6",
     council_url:
-      "https://www.example.lg.jp/gikai/teireikai/",
-    start_date: "2025-09-01",
-    end_date: "2025-10-15",
+      "https://www.city.sasebo.lg.jp/gikai/gikai/annai/shingikekka.html",
+    start_date: "2026-06-09",
+    end_date: "2026-06-29",
     is_active: false,
   },
 ];
 
-// 会派データ
+// 会派データ（佐世保市議会 会派別議員名簿より）
 export const factions: FactionInsert[] = [
   {
-    name: "mirai",
-    display_name: "みらい",
+    name: "jimin",
+    display_name: "自民党市民会議",
     sort_order: 1,
     is_active: true,
   },
   {
-    name: "jimin",
-    display_name: "自民党",
+    name: "shimin",
+    display_name: "市民クラブ",
     sort_order: 2,
     is_active: true,
   },
@@ -80,39 +77,56 @@ export const factions: FactionInsert[] = [
     sort_order: 3,
     is_active: true,
   },
-];
-
-// 委員会データ
-export const committees: CommitteeInsert[] = [
   {
-    name: "総務委員会",
-    description: "市の基本計画、財政、臨海部、商工業などについての審査",
-    sort_order: 1,
-    is_active: true,
-  },
-  {
-    name: "文教委員会",
-    description:
-      "交通安全、文化、スポーツ、こども、保育園、学校、教育などについての審査",
-    sort_order: 2,
-    is_active: true,
-  },
-  {
-    name: "健康福祉委員会",
-    description: "お年寄り、障がい者、保健衛生、病院、消防についての審査",
-    sort_order: 3,
-    is_active: true,
-  },
-  {
-    name: "まちづくり委員会",
-    description: "都市計画、道路、河川、住宅、公園などについての審査",
+    name: "shisei",
+    display_name: "市政会",
     sort_order: 4,
     is_active: true,
   },
   {
-    name: "環境委員会",
-    description: "ごみ、環境、水道、市営バスなどについての審査",
+    name: "kyosan",
+    display_name: "日本共産党",
     sort_order: 5,
+    is_active: true,
+  },
+  {
+    name: "wakamono",
+    display_name: "若者議員を増やす会",
+    sort_order: 6,
+    is_active: true,
+  },
+  {
+    name: "hafukai",
+    display_name: "葉風会",
+    sort_order: 7,
+    is_active: true,
+  },
+];
+
+// 委員会データ（佐世保市議会 4常任委員会）
+export const committees: CommitteeInsert[] = [
+  {
+    name: "総務委員会",
+    description: "企画、総務、財政、市民生活、消防、防災などについての審査",
+    sort_order: 1,
+    is_active: true,
+  },
+  {
+    name: "都市整備委員会",
+    description: "都市整備、土木、環境、水道・下水道、交通などについての審査",
+    sort_order: 2,
+    is_active: true,
+  },
+  {
+    name: "文教厚生委員会",
+    description: "保健福祉、医療、介護、子ども未来、教育などについての審査",
+    sort_order: 3,
+    is_active: true,
+  },
+  {
+    name: "経済産業委員会",
+    description: "経済、観光、農林水産、港湾、競輪事業などについての審査",
+    sort_order: 4,
     is_active: true,
   },
 ];
@@ -120,8 +134,8 @@ export const committees: CommitteeInsert[] = [
 // タグデータ
 export const tags: TagInsert[] = [
   {
-    label: "まちづくり・環境",
-    description: "まちづくり、環境保護、都市計画に関する議案",
+    label: "財政・予算",
+    description: "補正予算、決算、公営企業会計に関する議案",
     featured_priority: 1,
   },
   {
@@ -130,54 +144,64 @@ export const tags: TagInsert[] = [
     featured_priority: 2,
   },
   {
-    label: "福祉・医療",
-    description: "福祉、医療、高齢者支援に関する議案",
+    label: "まちづくり・環境",
+    description: "まちづくり、災害復旧、環境・廃棄物に関する議案",
     featured_priority: 3,
+  },
+  {
+    label: "観光・産業",
+    description: "観光施設、地域経済、産業振興に関する議案",
+    featured_priority: 4,
+  },
+  {
+    label: "議会運営",
+    description: "政務活動費や議会制度に関する議案",
+    featured_priority: 5,
   },
 ];
 
 export const bills: BillInsert[] = [
   {
-    name: "サンプル市子ども医療費助成条例の一部改正",
-    status: "in_committee",
-    status_note: "文教委員会で審査中",
-    published_at: "2025-11-25T09:00:00+09:00",
+    name: "第98号議案 令和8年度佐世保市一般会計補正予算（第4号）",
+    status: "approved",
+    status_note: "本会議で原案可決（全会一致・令和8年9月25日）",
+    published_at: "2026-09-25T10:00:00+09:00",
     publish_status: "published",
     is_featured: true,
     thumbnail_url: "https://placehold.co/600x400",
   },
   {
-    name: "サンプル市地域包括ケアシステム推進条例",
+    name: "第106号議案 佐世保市世知原温浴・宿泊施設条例の一部改正の件",
     status: "approved",
-    status_note: "本会議で可決",
-    published_at: "2025-09-15T10:00:00+09:00",
+    status_note: "本会議で原案可決（全会一致・令和8年9月25日）",
+    published_at: "2026-09-25T09:30:00+09:00",
     publish_status: "published",
     is_featured: true,
     thumbnail_url: "https://placehold.co/600x400",
   },
   {
-    name: "サンプル市公園条例の一部改正",
-    status: "rejected",
-    status_note: "本会議で否決",
-    published_at: "2025-10-01T09:00:00+09:00",
-    publish_status: "published",
-    is_featured: false,
-    thumbnail_url: "https://placehold.co/600x400",
-  },
-  {
-    name: "サンプル市学校給食費の無償化に関する条例",
+    name: "第104号議案 佐世保市等が設置する一般廃棄物処理施設に係る生活環境影響調査結果の縦覧等の手続に関する条例の一部改正の件",
     status: "approved",
-    status_note: "本会議で可決、来年度から実施",
-    published_at: "2025-09-10T09:00:00+09:00",
+    status_note: "本会議で原案可決（全会一致・令和8年9月25日）",
+    published_at: "2026-09-25T09:00:00+09:00",
     publish_status: "published",
     is_featured: false,
     thumbnail_url: "https://placehold.co/600x400",
   },
   {
-    name: "サンプル市防災対策基本条例の一部改正",
-    status: "rejected",
-    status_note: "本会議で否決",
-    published_at: "2025-09-20T10:00:00+09:00",
+    name: "第114号議案 佐世保市議会政務活動費の交付に関する条例の一部改正の件",
+    status: "approved",
+    status_note: "本会議で原案可決（賛成多数・令和8年9月25日）",
+    published_at: "2026-09-25T08:30:00+09:00",
+    publish_status: "published",
+    is_featured: true,
+    thumbnail_url: "https://placehold.co/600x400",
+  },
+  {
+    name: "第95号議案 令和7年度佐世保市水道事業会計未処分利益剰余金の処分の件",
+    status: "approved",
+    status_note: "本会議で原案可決（賛成多数・令和8年9月9日）",
+    published_at: "2026-09-09T10:00:00+09:00",
     publish_status: "published",
     is_featured: false,
     thumbnail_url: "https://placehold.co/600x400",
@@ -190,11 +214,22 @@ export function createBillsTags(
   insertedTags: { id: string; label: string }[]
 ): Omit<BillsTagsInsert, "id" | "created_at">[] {
   const billTagMap: { [billName: string]: string[] } = {
-    "サンプル市子ども医療費助成条例の一部改正": ["子育て・教育"],
-    "サンプル市地域包括ケアシステム推進条例": ["福祉・医療"],
-    "サンプル市公園条例の一部改正": ["まちづくり・環境"],
-    "サンプル市学校給食費の無償化に関する条例": ["子育て・教育"],
-    "サンプル市防災対策基本条例の一部改正": ["まちづくり・環境"],
+    "第98号議案 令和8年度佐世保市一般会計補正予算（第4号）": [
+      "財政・予算",
+      "子育て・教育",
+    ],
+    "第106号議案 佐世保市世知原温浴・宿泊施設条例の一部改正の件": [
+      "観光・産業",
+    ],
+    "第104号議案 佐世保市等が設置する一般廃棄物処理施設に係る生活環境影響調査結果の縦覧等の手続に関する条例の一部改正の件":
+      ["まちづくり・環境"],
+    "第114号議案 佐世保市議会政務活動費の交付に関する条例の一部改正の件": [
+      "議会運営",
+    ],
+    "第95号議案 令和7年度佐世保市水道事業会計未処分利益剰余金の処分の件": [
+      "財政・予算",
+      "まちづくり・環境",
+    ],
   };
 
   const billsTags: Omit<BillsTagsInsert, "id" | "created_at">[] = [];
@@ -215,51 +250,92 @@ export function createBillsTags(
   return billsTags;
 }
 
-// 会派見解データ
-const factionStancesData: Omit<
-  FactionStanceInsert,
-  "bill_id" | "faction_id"
->[] = [
-  {
-    type: "for",
-    comment: `子どもの医療費助成の拡充は、子育て世代の経済的負担を軽減する重要な施策です。
+// 会派別賛否データ（させぼ市議会だより第442号 P2 より）
+type StanceRecord = {
+  type: "for" | "against" | "neutral";
+  comment: string;
+};
 
-サンプル市の子育て環境をより良くし、安心して子育てできるまちづくりに貢献すると考えます。`,
-  },
-  {
-    type: "for",
-    comment: `高齢化が進む中、地域包括ケアシステムの推進はサンプル市にとって重要な課題です。
+const ALL_FACTION_NAMES = [
+  "jimin",
+  "shimin",
+  "komei",
+  "shisei",
+  "kyosan",
+  "wakamono",
+  "hafukai",
+] as const;
 
-医療・介護・予防・住まい・生活支援を一体的に提供する体制の整備は、市民の安心につながります。`,
-  },
-  {
-    type: "for",
-    comment: `公園は市民の憩いの場であり、防災拠点としても重要です。
+const UNANIMOUS_FOR: Record<string, StanceRecord> = Object.fromEntries(
+  ALL_FACTION_NAMES.map((name) => [
+    name,
+    { type: "for" as const, comment: "令和8年9月定例会にて賛成（全会一致）。" },
+  ])
+);
 
-この条例改正により、公園の利活用が促進され、地域コミュニティの活性化が期待できます。`,
+const billFactionStanceMap: Record<string, Record<string, StanceRecord>> = {
+  "第98号議案 令和8年度佐世保市一般会計補正予算（第4号）": UNANIMOUS_FOR,
+  "第106号議案 佐世保市世知原温浴・宿泊施設条例の一部改正の件": UNANIMOUS_FOR,
+  "第104号議案 佐世保市等が設置する一般廃棄物処理施設に係る生活環境影響調査結果の縦覧等の手続に関する条例の一部改正の件":
+    UNANIMOUS_FOR,
+  "第114号議案 佐世保市議会政務活動費の交付に関する条例の一部改正の件": {
+    jimin: { type: "for", comment: "令和8年9月25日 本会議にて賛成。" },
+    shimin: { type: "for", comment: "令和8年9月25日 本会議にて賛成。" },
+    komei: { type: "for", comment: "令和8年9月25日 本会議にて賛成。" },
+    shisei: { type: "for", comment: "令和8年9月25日 本会議にて賛成。" },
+    kyosan: { type: "against", comment: "令和8年9月25日 本会議にて反対。" },
+    wakamono: { type: "for", comment: "令和8年9月25日 本会議にて賛成。" },
+    hafukai: { type: "against", comment: "令和8年9月25日 本会議にて反対。" },
   },
-  {
-    type: "for",
-    comment: `学校給食の無償化は、子育て支援と教育の充実を同時に実現する重要な政策です。
+  "第95号議案 令和7年度佐世保市水道事業会計未処分利益剰余金の処分の件": {
+    jimin: { type: "for", comment: "令和8年9月9日 本会議にて賛成。" },
+    shimin: {
+      type: "neutral",
+      comment:
+        "一部棄権（古家勉議員・永田秀人議員は棄権、他の4名は賛成。させぼ市議会だより第442号より）。",
+    },
+    komei: { type: "for", comment: "令和8年9月9日 本会議にて賛成。" },
+    shisei: { type: "for", comment: "令和8年9月9日 本会議にて賛成。" },
+    kyosan: { type: "against", comment: "令和8年9月9日 本会議にて反対。" },
+    wakamono: { type: "for", comment: "令和8年9月9日 本会議にて賛成。" },
+    hafukai: { type: "for", comment: "令和8年9月9日 本会議にて賛成。" },
+  },
+};
 
-全ての子どもが質の高い食事を平等に受けられることは、健康格差の解消にもつながります。サンプル市の地元食材を活用した食育の推進も期待できます。`,
-  },
-  {
-    type: "against",
-    comment: `防災対策の強化は重要ですが、現行条例の運用改善で対応できる部分も多いと考えます。
+export function createFactionStancesForAllFactions(
+  insertedBills: { id: string; name: string }[],
+  insertedFactions: { id: string; name: string }[]
+): FactionStanceInsert[] {
+  const factionByName = new Map(insertedFactions.map((f) => [f.name, f.id]));
+  const result: FactionStanceInsert[] = [];
 
-条例改正よりも先に、現場レベルでの防災訓練の充実や地域防災力の向上に注力すべきです。`,
-  },
-];
+  for (const bill of insertedBills) {
+    const perFaction = billFactionStanceMap[bill.name];
+    if (!perFaction) continue;
+    for (const [factionName, stance] of Object.entries(perFaction)) {
+      const factionId = factionByName.get(factionName);
+      if (!factionId) continue;
+      result.push({
+        bill_id: bill.id,
+        faction_id: factionId,
+        type: stance.type,
+        comment: stance.comment,
+      });
+    }
+  }
+
+  return result;
+}
 
 export function createFactionStances(
   insertedBills: { id: string; name: string }[],
-  miraiFactionId: string
+  factionId: string
 ): FactionStanceInsert[] {
-  return factionStancesData.map((stance, index) => ({
-    ...stance,
-    bill_id: insertedBills[index]?.id || "",
-    faction_id: miraiFactionId,
+  return insertedBills.map((bill) => ({
+    bill_id: bill.id,
+    faction_id: factionId,
+    type: "for" as const,
+    comment: "令和8年9月定例会にて採決。",
   }));
 }
 
@@ -613,7 +689,7 @@ export function createDemoMessages(): Omit<
       interview_session_id: DEMO_SESSION_ID,
       role: "assistant",
       content:
-        "こんにちは！本日はインタビューにご協力いただきありがとうございます。\n\nサンプル市議会で審議されている議案について、市民の皆さまのご意見をお聞かせください。この議案について、どのようにお考えですか？",
+        "こんにちは！本日はインタビューにご協力いただきありがとうございます。\n\n佐世保市議会で審議されている議案について、市民の皆さまのご意見をお聞かせください。この議案について、どのようにお考えですか？",
     },
     {
       interview_session_id: DEMO_SESSION_ID,
@@ -625,7 +701,7 @@ export function createDemoMessages(): Omit<
       interview_session_id: DEMO_SESSION_ID,
       role: "assistant",
       content:
-        "なるほど。市政のデジタル化を通じて、行政サービスの効率化と市民の利便性向上を期待されているということですね。とても重要な指摘だと思います。\n\n具体的に、サンプル市のどのような行政手続きや窓口サービスがデジタル化されると良いとお考えですか？",
+        "なるほど。市政のデジタル化を通じて、行政サービスの効率化と市民の利便性向上を期待されているということですね。とても重要な指摘だと思います。\n\n具体的に、佐世保市のどのような行政手続きや窓口サービスがデジタル化されると良いとお考えですか？",
     },
     {
       interview_session_id: DEMO_SESSION_ID,
@@ -653,7 +729,7 @@ export function createDemoReport(): InterviewReportInsert {
     role: "subject_expert",
     role_title: "フォワーダー",
     role_description:
-      "サンプル市在住の会社員\n行政手続きの煩雑さを日常的に感じている",
+      "佐世保市在住の会社員\n行政手続きの煩雑さを日常的に感じている",
     opinions: [
       {
         title:
@@ -811,7 +887,7 @@ export function createAdditionalDemoReports(): InterviewReportInsert[] {
       role: "work_related",
       role_title: "運送会社経営者",
       role_description:
-        "サンプル市在住の共働き世帯\n子ども2人\n医療費の負担を日常的に感じている",
+        "佐世保市在住の共働き世帯\n子ども2人\n医療費の負担を日常的に感じている",
       opinions: [
         {
           title: "子どもの医療費負担が大きい",
@@ -831,7 +907,7 @@ export function createAdditionalDemoReports(): InterviewReportInsert[] {
       role: "daily_life_affected",
       role_title: "主婦",
       role_description:
-        "サンプル市在住の主婦\n小さい子ども2人の子育て中\n医療費の自己負担を日常的に感じている",
+        "佐世保市在住の主婦\n小さい子ども2人の子育て中\n医療費の自己負担を日常的に感じている",
       opinions: [
         {
           title: "子どもの医療費負担が大きい",
@@ -851,7 +927,7 @@ export function createAdditionalDemoReports(): InterviewReportInsert[] {
       role: "general_citizen",
       role_title: "会社員",
       role_description:
-        "サンプル市在住の会社員\n子育て支援に関心あり\n市の財政にも関心がある",
+        "佐世保市在住の会社員\n子育て支援に関心あり\n市の財政にも関心がある",
       opinions: [
         {
           title: "財源と子育て支援のバランス",
