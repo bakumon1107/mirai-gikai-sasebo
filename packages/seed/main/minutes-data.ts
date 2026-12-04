@@ -1,10 +1,11 @@
 /**
- * 議事録ベースのアーカイブ（一般質問・委員会議事録・首長の記者会見）の開発用シードデータ
+ * 佐世保市議会 議事録ベースアーカイブ（一般質問・委員会・市長記者会見）シードデータ
  *
- * data.ts と同じく、架空の自治体「サンプル市」を題材にしたダミーデータです。
- * 議員名・職員名・数値・事業名はすべて架空のもので、実在の人物・自治体とは関係ありません。
- *
- * fork 時は、自地域の会議録から取り込んだデータに差し替えてください。
+ * 佐世保市議会・佐世保市の公式公開資料をもとに作成しています。
+ * 出典:
+ * - させぼ市議会だより第442号（令和8年11月1日発行） https://www.city.sasebo.lg.jp/documents/13094/gikaidayori442.pdf
+ * - 佐世保市議会 会議録検索システム http://ssp.kaigiroku.net/tenant/sasebo/pg/index.html
+ * - 佐世保市長定例記者会見 https://www.city.sasebo.lg.jp/soumu/kouhou/mayor-movie.html
  */
 
 import type { Database } from "@mirai-gikai/supabase";
@@ -31,182 +32,194 @@ type Speech = {
   text: string;
 };
 
+const DAYORI_442_URL =
+  "https://www.city.sasebo.lg.jp/documents/13094/gikaidayori442.pdf";
+const KAIGIROKU_URL =
+  "http://ssp.kaigiroku.net/tenant/sasebo/pg/index.html";
+const MAYOR_MOVIE_URL =
+  "https://www.city.sasebo.lg.jp/soumu/kouhou/mayor-movie.html";
+
 // ============================================================
-// 一般質問・代表質問
+// 一般質問（令和8年9月定例会・させぼ市議会だより第442号より）
 // ============================================================
 
-/**
- * @param sessionIds data.ts の councilSessions の順（[0]=令和7年第4回, [1]=令和7年第3回）で挿入した ID
- */
 export function createGeneralQuestions(
   sessionIds: string[]
 ): GeneralQuestionInsert[] {
-  const [current, previous] = sessionIds;
-  if (!current || !previous) {
-    throw new Error("council sessions が2件必要です");
+  const [current] = sessionIds;
+  if (!current) {
+    throw new Error("council sessions が1件以上必要です");
   }
 
   return [
     {
       council_session_id: current,
-      question_type: "representative",
-      questioner_name: "見本 太郎",
-      questioner_party: "みらい",
-      questioner_number: 12,
+      question_type: "general",
+      questioner_name: "諸國 まや",
+      questioner_party: "若者議員を増やす会",
+      questioner_number: 1,
       session_day: 1,
       question_order: 1,
       summary:
-        "会派を代表し、来年度の予算編成の考え方と、子育て世帯への支援の拡充について質した。",
+        "物価・宿泊費高騰の中で保護者の負担が大きい小中学校の修学旅行について、費用軽減や「子ども主役の修学旅行」への転換を質した。",
       topics: [
         {
-          title: "来年度の予算、何に力を入れる？",
+          title: "小中学校の修学旅行、費用負担と子どもの声の反映は？",
           question_summary:
-            "物価高が続く中で、来年度の予算編成で何を優先するのかを質した。",
+            "費用決定の透明性や定番コース見直しによる保護者負担の軽減と、子どもたちが計画に関わる修学旅行への転換について質した。",
           answer_summary:
-            "市長は、子育て支援と防災を重点とし、既存事業の見直しで財源を確保すると答弁した。",
-          answerer_role: "市長",
-          answerer_name: "仮野 一郎",
-        },
-        {
-          title: "保育園の待機児童、ゼロは続く？",
-          question_summary:
-            "待機児童ゼロを今後も維持できるのか、保育士の確保策とあわせて質した。",
-          answer_summary:
-            "こども未来局長は、保育士の家賃補助を続け、来年度は定員を120人増やす計画だと答弁した。",
-          answerer_role: "こども未来局長",
-          answerer_name: "試験 花子",
+            "市教育委員会は、平均費用は小学生約2万円・中学生約5万5,500円と説明。就学援助や積立、近隣校とのバス乗り合わせ等で負担軽減を図りつつ、班別自主研修など「子どもが主語となる学校づくり」を推進すると答弁した。",
+          answerer_role: "教育委員会",
+          answerer_name: null,
         },
       ],
       raw_text:
-        "○見本太郎議員　会派を代表して質問いたします。まず、来年度の予算編成についてお伺いします。……",
+        "小中学校の修学旅行について（させぼ市議会だより第442号 P6 要旨掲載）。詳細は公式会議録・録画中継をご確認ください。",
       answer_raw_text:
-        "○仮野一郎市長　見本議員のご質問にお答えいたします。来年度の予算編成にあたりましては……",
-      source_url: "https://www.example.lg.jp/gikai/kaigiroku/",
+        "小学生は佐賀・福岡が7割で約2万円、中学生は関西方面が多く約5万5,500円（最高6万900円）。費用点検や就学援助・バス乗り合わせ等を実施し、子どもが主語となる学校づくりを推進。",
+      source_url: DAYORI_442_URL,
       publish_status: "published",
     },
     {
       council_session_id: current,
       question_type: "general",
-      questioner_name: "例示 次郎",
-      questioner_party: "自民党",
-      questioner_number: 5,
+      questioner_name: "山下 こうだい",
+      questioner_party: "自民党市民会議",
+      questioner_number: 2,
+      session_day: 1,
+      question_order: 2,
+      summary:
+        "佐世保商工会議所から要望書が出されたIR（統合型リゾート）再誘致について、市のスタンスと可否判断の時期を質した。",
+      topics: [
+        {
+          title: "IR再誘致、市のスタンスと判断時期は？",
+          question_summary:
+            "前回の不認定で得た知見を生かし、今回の国の公募に向けた再誘致の可否をいつ判断するのか質した。",
+          answer_summary:
+            "市は、地元経済界の要望を真摯に受け止めつつ、「可能性の可否判断」と「今回の国の公募に応じるか」の2視点で検討しており、公募への応募については少なくとも年度内に結論を得る必要があると答弁した。",
+          answerer_role: "市長",
+          answerer_name: "宮島 大典",
+        },
+      ],
+      raw_text:
+        "IR誘致計画について（させぼ市議会だより第442号 P6 要旨掲載）。その他の質問：部活動での不適切指導について。",
+      answer_raw_text:
+        "今回の国の公募に応じるかは時間的制約からも少なくとも年度内に結論を得る必要があり、事業者や有識者から広く意見収集のうえ適切に判断する。",
+      source_url: DAYORI_442_URL,
+      publish_status: "published",
+    },
+    {
+      council_session_id: current,
+      question_type: "general",
+      questioner_name: "永田 秀人",
+      questioner_party: "市民クラブ",
+      questioner_number: 3,
       session_day: 2,
       question_order: 1,
       summary:
-        "通学路の安全対策と、駅前の放置自転車の対策について質した。",
+        "公益活動を行う市民団体が活動場所を確保できるよう、市の遊休施設や更新備品の再利用・相談窓口について質した。",
       topics: [
         {
-          title: "通学路の危ない交差点、いつ直る？",
+          title: "市の遊休施設や不要備品、市民団体で活用できる？",
           question_summary:
-            "保護者から要望の多い交差点に、信号機や歩道をいつ整備するのかを質した。",
+            "市民団体が市の遊休施設を利用したい場合の相談窓口と、庁内で不要になった備品を再利用するための情報発信を求めた。",
           answer_summary:
-            "道路局長は、今年度中に3か所でガードレールを設置し、信号機は警察と協議中だと答弁した。",
-          answerer_role: "道路局長",
-          answerer_name: "模擬 三郎",
-        },
-        {
-          title: "駅前の放置自転車、減らせる？",
-          question_summary:
-            "駅前の放置自転車が増えている理由と、駐輪場の整備計画を質した。",
-          answer_summary:
-            "道路局長は、撤去を月2回に増やし、来年度に駐輪場を300台分増設すると答弁した。",
-          answerer_role: "道路局長",
-          answerer_name: "模擬 三郎",
+            "市は、遊休施設の相談は「させぼ市民活動交流プラザ」で受け所管部局へつなぐと回答。備品は売却・処分が基本だが、公益上必要な場合は個別相談に応じて所管部局へつなぐと答弁した。",
+          answerer_role: "市当局",
+          answerer_name: null,
         },
       ],
-      raw_text: "○例示次郎議員　通学路の安全対策についてお伺いします。……",
-      answer_raw_text: "○模擬三郎道路局長　お答えいたします。……",
-      source_url: "https://www.example.lg.jp/gikai/kaigiroku/",
+      raw_text:
+        "市民団体の活動への市の支援について（させぼ市議会だより第442号 P6 要旨掲載）。",
+      answer_raw_text:
+        "させぼ市民活動交流プラザで相談を受け所管部局へつなぐ。備品等の再利用は例外対応のため対外発信はできないが、個別相談には適切に対応する。",
+      source_url: DAYORI_442_URL,
       publish_status: "published",
     },
     {
       council_session_id: current,
       question_type: "general",
-      questioner_name: "仮定 さくら",
-      questioner_party: "公明党",
-      questioner_number: 21,
+      questioner_name: "小田 徳顕",
+      questioner_party: "日本共産党",
+      questioner_number: 4,
       session_day: 2,
       question_order: 2,
-      summary: "高齢者の移動支援と、地域の見守り体制について質した。",
+      summary:
+        "生成AIの急速な普及に伴う家庭環境による学びの格差への懸念と、学校教育での生成AI活用方針について質した。",
       topics: [
         {
-          title: "免許を返したあとの移動手段は？",
+          title: "生成AI時代の教育、家庭環境による格差対策は？",
           question_summary:
-            "運転免許を返納した高齢者が、通院や買い物にどう移動できるのかを質した。",
+            "経済状況や通信環境の違いで学習の質に差が出ないか懸念を示し、利用ルールの共有と育成方針を質した。",
           answer_summary:
-            "健康福祉局長（試行 四郎）・市長（仮野 一郎）は、乗合タクシーの対象地区を来年度に2地区から5地区へ広げると答弁した。",
-          answerer_role: "健康福祉局長（試行 四郎）・市長（仮野 一郎）",
-          answerer_name: "",
+            "市は、Wi-Fi環境に関わらず使えるLTEモデル端末を今年度中に最新型へ更新し通信容量を20GBへ拡充するほか、保護者向けパンフレットで家庭支援を強化。AIの特性と限界を理解した主体的な活用を指導すると答弁した。",
+          answerer_role: "教育委員会",
+          answerer_name: null,
         },
       ],
-      raw_text: "○仮定さくら議員　高齢者の移動支援についてお伺いします。……",
-      answer_raw_text: "○試行四郎健康福祉局長　お答えいたします。……",
-      source_url: "https://www.example.lg.jp/gikai/kaigiroku/",
+      raw_text:
+        "AI時代の教育の在り方について（させぼ市議会だより第442号 P7 要旨掲載）。",
+      answer_raw_text:
+        "LTEモデル端末の全数更新と通信容量20GB拡充、情報モラル啓発パンフレット配布で格差解消に努め、国のガイドラインに基づき深い学びへつなげる。",
+      source_url: DAYORI_442_URL,
       publish_status: "published",
     },
     {
-      council_session_id: previous,
-      question_type: "general",
-      questioner_name: "見本 太郎",
-      questioner_party: "みらい",
-      questioner_number: 12,
-      session_day: 1,
-      question_order: 1,
-      summary: "公共施設の老朽化と、使われていない施設の活用について質した。",
-      topics: [
-        {
-          title: "古くなった市民センター、建て替える？",
-          question_summary:
-            "築40年を超える市民センターの建て替えか改修かの方針を質した。",
-          answer_summary:
-            "総務局長は、利用状況を調べたうえで来年度中に方針を決めると答弁した。",
-          answerer_role: "総務局長",
-          answerer_name: "例題 五郎",
-        },
-      ],
-      raw_text: "○見本太郎議員　公共施設の老朽化についてお伺いします。……",
-      answer_raw_text: "○例題五郎総務局長　お答えいたします。……",
-      source_url: "https://www.example.lg.jp/gikai/kaigiroku/",
-      publish_status: "published",
-    },
-    {
-      // 下書き（公開されないことの確認用）
       council_session_id: current,
       question_type: "general",
-      questioner_name: "例示 次郎",
-      questioner_party: "自民党",
+      questioner_name: "田山 藤丸",
+      questioner_party: "自民党市民会議",
       questioner_number: 5,
       session_day: 3,
       question_order: 1,
-      summary: null,
-      topics: [],
-      raw_text: "○例示次郎議員　（要約前の下書き）……",
-      source_url: "https://www.example.lg.jp/gikai/kaigiroku/",
-      publish_status: "draft",
+      summary:
+        "相浦地区の総合グラウンド再整備や前面農用地を一体的に捉えた官民共創のまちづくりと、推進体制について質した。",
+      topics: [
+        {
+          title: "相浦地区の総合グラウンドと周辺、一体的なまちづくりは？",
+          question_summary:
+            "相浦地区の多様な地域資源を生かし、総合グラウンド再整備や商業開発を一体的な成長戦略としてどう推進するか質した。",
+          answer_summary:
+            "市は、サウンディング調査で民間投資の可能性を確認しており、総合グラウンドと前面農用地の一体的なまちづくりも視野に企画部中心の庁内横断体制を強化し、年度内に方向性を固めると答弁した。",
+          answerer_role: "市当局",
+          answerer_name: null,
+        },
+      ],
+      raw_text:
+        "本市における戦略的なまちづくりについて（させぼ市議会だより第442号 P7 要旨掲載）。",
+      answer_raw_text:
+        "企画部中心の推進体制を強化し今年度内に方向性を固め、官民共創で佐世保市や広域都市圏の成長戦略となるよう検討を進める。",
+      source_url: DAYORI_442_URL,
+      publish_status: "published",
     },
   ];
 }
 
 // ============================================================
-// 委員会議事録
+// 委員会議事録（令和8年9月定例会 常任委員会審査より）
 // ============================================================
 
 function buildSpeeches(
   chair: string,
-  pairs: { member: string; question: string; executive: string; answer: string }[]
+  pairs: {
+    member: string;
+    question: string;
+    executive: string;
+    answer: string;
+  }[]
 ): Speech[] {
   const speeches: Speech[] = [
     {
       voiceNo: 1,
       speakerLabel: `${chair}委員長`,
       speakerType: "chairperson",
-      text: "ただいまから委員会を開会いたします。本日は所管事務の報告を受けた後、質疑を行います。",
+      text: "ただいまから委員会を開会いたします。付託された議案について審査を行います。",
     },
   ];
   for (const pair of pairs) {
     speeches.push({
       voiceNo: speeches.length + 1,
-      speakerLabel: `${pair.member}委員`,
+      speakerLabel: pair.member,
       speakerType: "member",
       text: pair.question,
     });
@@ -221,223 +234,221 @@ function buildSpeeches(
     voiceNo: speeches.length + 1,
     speakerLabel: `${chair}委員長`,
     speakerType: "chairperson",
-    text: "以上で本日の委員会を閉会いたします。",
+    text: "以上で審査を終了し、採決の結果、全会一致で原案可決と決定いたしました。",
   });
   return speeches;
 }
 
-const bunkyoSpeeches = buildSpeeches("見本", [
+const somuSpeeches = buildSpeeches("角田隆一郎", [
   {
-    member: "例示",
-    question: "放課後児童クラブの利用希望が増えていると聞きますが、受け入れの状況はいかがですか。",
-    executive: "こども未来局長",
-    answer: "今年度は申込みが前年より約200人増えましたが、教室の活用で全員を受け入れています。",
-  },
-  {
-    member: "仮定",
-    question: "指導員の確保は追いついているのでしょうか。",
-    executive: "こども未来局長",
-    answer: "時給を50円引き上げ、募集を年2回から4回に増やして確保に努めています。",
-  },
-  {
-    member: "見本",
-    question: "夏休み中の昼食の提供について、保護者からの要望はどう受け止めていますか。",
-    executive: "こども未来局長",
-    answer: "来年の夏休みに3か所で試行し、効果を確かめたうえで広げるか判断します。",
-  },
-  {
-    member: "例示",
-    question: "学校の体育館への空調の設置は、いつまでに終わりますか。",
-    executive: "教育次長",
-    answer: "避難所としての役割もあるため、令和9年度までに全校で設置を終える計画です。",
-  },
-  {
-    member: "仮定",
-    question: "設置の順番はどう決めているのですか。",
-    executive: "教育次長",
-    answer: "避難所の指定と、夏の室温が高い学校を優先して順番を決めています。",
+    member: "総務委員会 委員",
+    question:
+      "高規格救急自動車2台・消防ポンプ自動車2台の更新に伴い、従前の車両は中古車として売却しないのですか。",
+    executive: "佐世保市（消防局）",
+    answer:
+      "従前の車両は解体処分を前提に金属スクラップとして売却しています。総務省消防庁の通知により、緊急自動車を模した車両によるテロ行為等への悪用を防ぐため解体を行うこととされています。",
   },
 ]);
 
-const machiSpeeches = buildSpeeches("例示", [
+const toshiSpeeches = buildSpeeches("松尾俊哉", [
   {
-    member: "見本",
-    question: "駅前の再開発について、商店街の意見はどのように聞いていますか。",
-    executive: "まちづくり局長",
-    answer: "これまでに説明会を4回開き、出された意見は計画の見直しに反映しています。",
+    member: "都市整備委員会 委員",
+    question:
+      "若者定住推進事業（3,190万円）の次世代ビジネスコンテストについて、開催まで準備期間が短い中、参加者の確保や集客は可能ですか。",
+    executive: "佐世保市（地域未来共創部）",
+    answer:
+      "近隣自治体で開催される大規模マッチングイベントと連動する日程で実施するとともに、SNS広告や有識者を通じた事前スカウト等を計画的に進めます。",
   },
   {
-    member: "仮定",
-    question: "工事中の通行の安全はどう確保しますか。",
-    executive: "まちづくり局長",
-    answer: "歩行者の通路を確保し、通学の時間帯には誘導員を配置します。",
-  },
-  {
-    member: "例示",
-    question: "公園のトイレの洋式化は進んでいますか。",
-    executive: "まちづくり局長",
-    answer: "今年度は12か所を改修し、洋式化率は68%になる見込みです。",
-  },
-  {
-    member: "見本",
-    question: "残りの公園の改修の見通しを教えてください。",
-    executive: "まちづくり局長",
-    answer: "利用者の多い公園から順に、毎年10か所程度ずつ改修する予定です。",
+    member: "都市整備委員会 委員",
+    question:
+      "所管課は職員3名という小規模な体制ですが、全国からの起業家・投資家のスカウトや大規模広報、イベント運営に対応できますか。",
+    executive: "佐世保市（地域未来共創部）",
+    answer:
+      "他部局との協力体制を構築するとともに、学校・地域のネットワークや委託先の専門ノウハウを結集し、全庁横断の推進体制で取り組みます。",
   },
 ]);
 
-// 発言が少ない回（トップの委員会カードの選定から外れることの確認用）
-const kankyoSpeeches = buildSpeeches("仮定", [
+const bunkyoSpeeches = buildSpeeches("佐藤文子", [
   {
-    member: "見本",
-    question: "報告について質疑はございませんか。",
-    executive: "環境局長",
-    answer: "（質疑なし）",
+    member: "文教厚生委員会 委員",
+    question:
+      "物価高騰対応の生活支援給付金（対象児1人1万円・5,060万円）で、0歳児から2歳児を養育する家庭を対象とした理由は何ですか。",
+    executive: "佐世保市（子ども支援課）",
+    answer:
+      "この時期に必要な紙おむつや粉ミルクなども高騰しており、特化した家計への影響を考慮して0歳児から2歳児を対象としています。",
+  },
+  {
+    member: "文教厚生委員会 委員",
+    question:
+      "支給対象基準が10月1日となっていますが、9月30日までに3歳になる子や10月2日に出生した子は対象になりますか。",
+    executive: "佐世保市（子ども支援課）",
+    answer:
+      "令和8年10月2日以降に出生した子は対象となりませんが、令和5年4月2日以降に出生し9月30日までに3歳となる2歳児は対象となります。",
+  },
+]);
+
+const keizaiSpeeches = buildSpeeches("鶴大地", [
+  {
+    member: "経済産業委員会 委員",
+    question:
+      "6〜7月の豪雨による農業用施設災害復旧事業費（1億9,106万円）について、補正予算と繰越明許費を同額で同時に計上した理由は何ですか。",
+    executive: "佐世保市（農林水産部）",
+    answer:
+      "今回の豪雨災害では国による災害査定が通常より約1か月半遅い11月中旬〜12月中旬となる見込みで、標準工期を確保できず翌年度への繰越しが避けられないため、補正予算と同時に繰越明許費を同額計上しています。",
   },
 ]);
 
 export const committeeMeetings: CommitteeMeetingInsert[] = [
   {
-    committee_name: "文教委員会",
-    committee_slug: "bunkyo",
-    meeting_date: "2025-12-05",
-    title: "令和7年12月5日 文教委員会",
-    source_id: "sample-bunkyo-20251205",
-    source_url: "https://www.example.lg.jp/gikai/iinkai/",
+    committee_name: "文教厚生委員会",
+    committee_slug: "bunkyo-kousei",
+    meeting_date: "2026-09-16",
+    title: "令和8年9月16日 文教厚生委員会（9月定例会）",
+    source_id: "sasebo-bunkyo-20260916",
+    source_url: KAIGIROKU_URL,
     summary:
-      "放課後児童クラブの受け入れ状況と指導員の確保、学校の体育館への空調の設置計画について報告があり、質疑が行われた。",
+      "0歳児から2歳児の子育て家庭に対する生活支援給付金事業費（1人1万円・5,060万円）の対象理由や基準日の扱いについて質疑が行われ、全会一致で可決された。",
     speeches: bunkyoSpeeches,
     raw_text: bunkyoSpeeches.map((s) => `○${s.speakerLabel}　${s.text}`).join("\n"),
     publish_status: "published",
   },
   {
-    committee_name: "まちづくり委員会",
-    committee_slug: "machizukuri",
-    meeting_date: "2025-12-08",
-    title: "令和7年12月8日 まちづくり委員会",
-    source_id: "sample-machizukuri-20251208",
-    source_url: "https://www.example.lg.jp/gikai/iinkai/",
+    committee_name: "都市整備委員会",
+    committee_slug: "toshi-seibi",
+    meeting_date: "2026-09-15",
+    title: "令和8年9月15日 都市整備委員会（9月定例会）",
+    source_id: "sasebo-toshi-20260915",
+    source_url: KAIGIROKU_URL,
     summary:
-      "駅前の再開発の進め方と工事中の安全対策、公園のトイレの改修について報告があり、質疑が行われた。",
-    speeches: machiSpeeches,
-    raw_text: machiSpeeches.map((s) => `○${s.speakerLabel}　${s.text}`).join("\n"),
+      "若者定住推進事業費（3,190万円）の実施体制や費用対効果について質疑が行われ、成果指標の整理や全庁横断体制を求める3項目の附帯決議を付して全会一致で可決された。",
+    speeches: toshiSpeeches,
+    raw_text: toshiSpeeches.map((s) => `○${s.speakerLabel}　${s.text}`).join("\n"),
     publish_status: "published",
   },
   {
-    committee_name: "環境委員会",
-    committee_slug: "kankyo",
-    meeting_date: "2026-01-20",
-    title: "令和8年1月20日 環境委員会（閉会中）",
-    source_id: "sample-kankyo-20260120",
-    source_url: "https://www.example.lg.jp/gikai/iinkai/",
-    summary: "ごみの収集日程の変更について報告があった。質疑はなかった。",
-    speeches: kankyoSpeeches,
-    raw_text: kankyoSpeeches.map((s) => `○${s.speakerLabel}　${s.text}`).join("\n"),
+    committee_name: "経済産業委員会",
+    committee_slug: "keizai-sangyo",
+    meeting_date: "2026-09-17",
+    title: "令和8年9月17日 経済産業委員会（9月定例会）",
+    source_id: "sasebo-keizai-20260917",
+    source_url: KAIGIROKU_URL,
+    summary:
+      "6〜7月の梅雨前線豪雨で被災した農地25か所・農業用施設9か所の災害復旧事業費（1億9,106万円）と繰越明許費の同時計上について質疑が行われ、全会一致で可決された。",
+    speeches: keizaiSpeeches,
+    raw_text: keizaiSpeeches.map((s) => `○${s.speakerLabel}　${s.text}`).join("\n"),
+    publish_status: "published",
+  },
+  {
+    committee_name: "総務委員会",
+    committee_slug: "somu",
+    meeting_date: "2026-09-15",
+    title: "令和8年9月15日 総務委員会（9月定例会）",
+    source_id: "sasebo-somu-20260915",
+    source_url: KAIGIROKU_URL,
+    summary:
+      "高規格救急自動車2台および消防ポンプ自動車2台の取得議案について、更新後の旧車両の処分方法（テロ悪用防止のための解体処分）が質疑され、全会一致で可決された。",
+    speeches: somuSpeeches,
+    raw_text: somuSpeeches.map((s) => `○${s.speakerLabel}　${s.text}`).join("\n"),
     publish_status: "published",
   },
 ];
 
-/**
- * 委員会の committee_id を名前で埋める（data.ts の committees を挿入した結果を渡す）
- */
 export function withCommitteeIds(
   meetings: CommitteeMeetingInsert[],
-  insertedCommittees: { id: string; name: string }[]
+  committees: { id: string; name: string }[]
 ): CommitteeMeetingInsert[] {
-  const idByName = new Map(insertedCommittees.map((c) => [c.name, c.id]));
+  const idByName = new Map(committees.map((c) => [c.name, c.id]));
   return meetings.map((m) => ({
     ...m,
     committee_id: idByName.get(m.committee_name) ?? null,
   }));
 }
 
-/**
- * @param meetingIds committeeMeetings の順で挿入した ID
- */
 export function createCommitteeMeetingTopics(
   meetingIds: string[]
 ): CommitteeMeetingTopicInsert[] {
-  const [bunkyo, machi, kankyo] = meetingIds;
-  if (!bunkyo || !machi || !kankyo) {
-    throw new Error("committee meetings が3件必要です");
+  const [bunkyoId, toshiId, keizaiId, somuId] = meetingIds;
+  if (!bunkyoId || !toshiId || !keizaiId || !somuId) {
+    throw new Error("committee meetings が4件必要です");
   }
 
   return [
     {
-      meeting_id: bunkyo,
+      meeting_id: bunkyoId,
       topic_order: 1,
-      title: "放課後児童クラブ、希望者は全員入れる？",
+      title: "0〜2歳児子育て家庭への生活支援給付金（1人1万円）",
       summary:
-        "申込みが前年より約200人増えたが、学校の教室を使って全員を受け入れている。",
+        "紙おむつや粉ミルクの高騰を踏まえ0〜2歳児1人1万円（5,060万円）を支給。令和5年4月2日以降出生で9月30日までに3歳となる2歳児も対象。",
       discussion_summary:
-        "委員は指導員の確保や夏休みの昼食を質し、局は時給の引き上げと来夏の試行を説明した。",
-      speakers: [{ label: "例示委員" }, { label: "仮定委員" }, { label: "見本委員" }],
-      start_voice_no: 2,
-      end_voice_no: 7,
-    },
-    {
-      meeting_id: bunkyo,
-      topic_order: 2,
-      title: "体育館のエアコン、いつ全部の学校に？",
-      summary: "避難所の役割もあるため、令和9年度までに全校で設置を終える計画。",
-      discussion_summary:
-        "委員は設置の順番を質し、局は避難所の指定と室温の高さで決めていると説明した。",
-      speakers: [{ label: "例示委員" }, { label: "仮定委員" }],
-      start_voice_no: 8,
-      end_voice_no: 11,
-    },
-    {
-      meeting_id: machi,
-      topic_order: 1,
-      title: "駅前の再開発、商店街の声は届いてる？",
-      summary: "説明会を4回開き、出された意見を計画の見直しに反映している。",
-      discussion_summary:
-        "委員は工事中の安全を質し、局は歩行者通路の確保と誘導員の配置を説明した。",
-      speakers: [{ label: "見本委員" }, { label: "仮定委員" }],
+        "委員は0〜2歳児に対象を絞った理由と10月1日基準日前後の扱いを質し、市は物価高の影響と対象範囲を説明した。",
+      speakers: [{ label: "文教厚生委員会 委員" }],
       start_voice_no: 2,
       end_voice_no: 5,
     },
     {
-      meeting_id: machi,
-      topic_order: 2,
-      title: "公園のトイレ、洋式になる？",
-      summary: "今年度は12か所を改修し、洋式化率は68%になる見込み。",
+      meeting_id: toshiId,
+      topic_order: 1,
+      title: "若者定住推進事業（3,190万円）の実施体制と附帯決議",
+      summary:
+        "次世代ビジネスコンテスト等（3,190万円）を全庁横断体制で推進。成果指標の整理や費用対効果の精査を求める3項目の附帯決議を付して可決。",
       discussion_summary:
-        "委員は残りの見通しを質し、局は毎年10か所程度ずつ改修すると説明した。",
-      speakers: [{ label: "例示委員" }, { label: "見本委員" }],
-      start_voice_no: 6,
-      end_voice_no: 9,
+        "委員は準備期間の短さと職員3名体制での対応可能性を質し、市は近隣イベント連動や委託先ノウハウ活用による全庁横断体制を説明した。",
+      speakers: [{ label: "都市整備委員会 委員" }],
+      start_voice_no: 2,
+      end_voice_no: 5,
     },
     {
-      meeting_id: kankyo,
+      meeting_id: keizaiId,
       topic_order: 1,
-      title: "ごみの収集日が変わる？",
-      summary: "一部の地区で、来年4月から資源ごみの収集日が変わる。",
-      discussion_summary: null,
-      speakers: [],
-      start_voice_no: 1,
-      end_voice_no: 4,
+      title: "豪雨災害の農業用施設復旧（1億9,106万円）と繰越明許費",
+      summary:
+        "6〜7月の豪雨で被災した農地25か所・農業用施設9か所の復旧費1億9,106万円と、国の災害査定遅れを見込んだ同額の繰越明許費を計上。",
+      discussion_summary:
+        "委員は補正予算と同時に繰越明許費を同額計上した理由を質し、市は国の災害査定が11月中旬〜12月中旬へずれ込む見込みのため翌年度繰越しを手当てしたと説明した。",
+      speakers: [{ label: "経済産業委員会 委員" }],
+      start_voice_no: 2,
+      end_voice_no: 3,
+    },
+    {
+      meeting_id: somuId,
+      topic_order: 1,
+      title: "高規格救急車・消防ポンプ車の更新取得と旧車両の処分",
+      summary:
+        "高規格救急車2台・消防ポンプ車2台を更新取得。旧車両はテロ悪用防止のため解体処分を前提に金属スクラップとして売却。",
+      discussion_summary:
+        "委員は更新される旧車両を中古車として売却しない理由を質し、市は総務省消防庁の通知に基づくテロ悪用防止措置であることを説明した。",
+      speakers: [{ label: "総務委員会 委員" }],
+      start_voice_no: 2,
+      end_voice_no: 3,
     },
   ];
 }
 
 // ============================================================
-// 首長の記者会見
+// 市長定例記者会見（宮島大典市長・佐世保市公式発表より）
 // ============================================================
 
 export const pressConferences: PressConferenceInsert[] = [
   {
-    slug: "2025-12-10",
-    title: "市長定例記者会見（令和7年12月10日）",
-    held_at: "2025-12-10",
-    youtube_url: null,
+    slug: "2026-11-26",
+    title: "佐世保市長定例記者会見（令和8年11月26日）",
+    held_at: "2026-11-26",
+    youtube_url: "https://www.youtube.com/@sasebocitykoho/streams",
     status: "published",
   },
   {
-    slug: "2025-11-26",
-    title: "市長定例記者会見（令和7年11月26日）",
-    held_at: "2025-11-26",
-    youtube_url: null,
+    slug: "2026-10-29",
+    title: "佐世保市長定例記者会見（令和8年10月29日）",
+    held_at: "2026-10-29",
+    youtube_url: "https://www.youtube.com/@sasebocitykoho/streams",
+    status: "published",
+  },
+  {
+    slug: "2026-09-30",
+    title: "佐世保市長定例記者会見（令和8年9月30日）",
+    held_at: "2026-09-30",
+    youtube_url: "https://www.youtube.com/@sasebocitykoho/streams",
     status: "published",
   },
 ];
@@ -446,104 +457,114 @@ type ItemSeed = Omit<PressConferenceItemInsert, "press_conference_id"> & {
   turns: Omit<PressConferenceTurnInsert, "press_conference_item_id">[];
 };
 
-/**
- * pressConferences の順で挿入した ID ごとの発表・質疑（発言つき）
- */
 export function createPressConferenceItems(
   conferenceIds: string[]
 ): { pressConferenceId: string; items: ItemSeed[] }[] {
-  const [latest, earlier] = conferenceIds;
-  if (!latest || !earlier) {
-    throw new Error("press conferences が2件必要です");
+  const [nov, oct, sep] = conferenceIds;
+  if (!nov || !oct || !sep) {
+    throw new Error("press conferences が3件必要です");
   }
 
   return [
     {
-      pressConferenceId: latest,
+      pressConferenceId: nov,
       items: [
         {
           item_type: "announcement",
           order_index: 1,
-          title: "冬休みの子どもの居場所、図書館を夜まで開ける",
+          title: "令和8年12月定例市議会の提出議案について",
           summary:
-            "冬休み中、市立図書館3館の開館時間を午後8時まで延ばし、学習スペースを設ける。",
+            "総務課・財政課より、令和8年12月定例市議会に提出する補正予算や条例案の概要を発表。",
           detail: null,
-          material_url: null,
+          material_url: MAYOR_MOVIE_URL,
           turns: [
             {
               speaker: "executive",
-              speaker_name: "市長",
+              speaker_name: "宮島大典市長",
               content:
-                "冬休みの間、子どもたちが安心して過ごせる場所を増やすため、図書館3館の開館を午後8時まで延長します。",
+                "令和8年12月定例市議会に提出する議案および補正予算の概要について発表します。詳細は市公式サイトの会見配布資料・スライド資料およびYouTube動画をご覧ください。",
               order_index: 1,
             },
           ],
         },
         {
-          item_type: "qa",
+          item_type: "announcement",
           order_index: 2,
-          title: "延長にかかる費用は？",
-          summary: "人件費などで約300万円。既存の予算の中でまかなう。",
+          title: "SASEBO若者活躍アワード2026・令和9年成人式典の開催",
+          summary:
+            "地域で活躍する若者を表彰する「SASEBO若者活躍アワード2026」や、令和9年成人式典、佐世保競輪「九十九島賞争奪戦」（GⅢ）の開催を発表。",
           detail: null,
-          material_url: null,
+          material_url: MAYOR_MOVIE_URL,
           turns: [
-            {
-              speaker: "reporter",
-              speaker_name: null,
-              content: "延長にかかる費用はどのくらいですか。",
-              order_index: 1,
-            },
             {
               speaker: "executive",
-              speaker_name: "市長",
+              speaker_name: "宮島大典市長",
               content:
-                "人件費などで約300万円を見込んでいます。今年度の予算の中でまかないます。",
-              order_index: 2,
-            },
-          ],
-        },
-        {
-          item_type: "qa",
-          order_index: 3,
-          title: "ほかの施設にも広げる？",
-          summary: "利用状況を見て、来年の夏休みに公民館へ広げるか判断する。",
-          detail: null,
-          material_url: null,
-          turns: [
-            {
-              speaker: "reporter",
-              speaker_name: null,
-              content: "公民館など、ほかの施設にも広げる考えはありますか。",
+                "若者の挑戦を応援する「SASEBO若者活躍アワード2026」や令和9年成人式典、開設76周年記念佐世保競輪の開催についてお知らせします。",
               order_index: 1,
-            },
-            {
-              speaker: "secretariat",
-              speaker_name: "生涯学習課長",
-              content:
-                "今回の利用状況を確かめたうえで、来年の夏休みに公民館へ広げるかを判断します。",
-              order_index: 2,
             },
           ],
         },
       ],
     },
     {
-      pressConferenceId: earlier,
+      pressConferenceId: oct,
       items: [
         {
           item_type: "announcement",
           order_index: 1,
-          title: "防災アプリで避難所の混み具合がわかるように",
+          title: "させぼ立神近代化歴史公園オープン・子育てポータル刷新",
           summary:
-            "12月から、市の防災アプリで指定避難所の混雑状況を確認できるようにする。",
+            "させぼ立神近代化歴史公園のオープン、子育てポータルサイトのリニューアルと子ども未来部Instagram開設、佐世保港を舞台とした短編映画制作を発表。",
           detail: null,
-          material_url: null,
+          material_url: MAYOR_MOVIE_URL,
           turns: [
             {
               speaker: "executive",
-              speaker_name: "市長",
+              speaker_name: "宮島大典市長",
               content:
-                "災害の時に、空いている避難所を選べるよう、防災アプリで混み具合を表示します。",
+                "させぼ立神近代化歴史公園のオープンや、子育て世帯に情報を届けるポータルサイト刷新・公式Instagram開設などについて発表します。",
+              order_index: 1,
+            },
+          ],
+        },
+        {
+          item_type: "announcement",
+          order_index: 2,
+          title: "貯水状況と佐世保渇水対策本部の解散・黒島ライドシェア表彰",
+          summary:
+            "本市の貯水状況の回復に伴う佐世保渇水対策本部の解散、黒島地区公共ライドシェア「しおさい号」の表彰記念キャンペーンなどを発表。",
+          detail: null,
+          material_url: MAYOR_MOVIE_URL,
+          turns: [
+            {
+              speaker: "executive",
+              speaker_name: "宮島大典市長",
+              content:
+                "市民の皆様に節水のご協力をいただいた貯水状況が回復し、佐世保渇水対策本部を解散します。また黒島地区の公共ライドシェア「しおさい号」の表彰記念キャンペーンを実施します。",
+              order_index: 1,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      pressConferenceId: sep,
+      items: [
+        {
+          item_type: "announcement",
+          order_index: 1,
+          title: "令和7年度佐世保市決算の概要・0〜2歳児生活支援給付金",
+          summary:
+            "令和7年度決算の概要、0〜2歳児子育て家庭への生活支援給付金支給、敬老パス制度の検証に向けた市民意見募集、市役所窓口の受付時間変更試行と「書かない窓口」導入を発表。",
+          detail: null,
+          material_url: MAYOR_MOVIE_URL,
+          turns: [
+            {
+              speaker: "executive",
+              speaker_name: "宮島大典市長",
+              content:
+                "令和7年度佐世保市決算の概要と、9月定例会で可決された0〜2歳児子育て家庭への給付金支給、市役所での「書かない窓口」導入やLINE公式アカウントリニューアルについて発表します。",
               order_index: 1,
             },
           ],
